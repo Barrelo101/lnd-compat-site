@@ -1,0 +1,57 @@
+:root{--bg:#f5f6f3;--paper:#fff;--ink:#17211f;--muted:#43534e;--line:#dce3de;--accent:#116b53;--dark:#122b25}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:normal}
+.wrap{width:min(calc(100% - 40px),920px);margin:auto}
+a{color:var(--accent);text-underline-offset:3px;font-weight:550}
+a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #d58b00;outline-offset:3px}
+.site-header{background:var(--paper);border-bottom:1px solid var(--line)}
+.header-inner,nav,.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.header-inner{justify-content:space-between;padding:18px 0}
+.brand{font-size:21px;font-weight:800;color:var(--ink);text-decoration:none;letter-spacing:-.03em}
+nav{gap:18px;font-size:15px}
+nav a{text-decoration:none;color:var(--ink)}
+nav a:hover{color:var(--accent);text-decoration:underline}
+nav .lang{border:1px solid var(--line);border-radius:7px;padding:4px 12px;font-weight:700}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.1;letter-spacing:-.035em;margin:0 0 24px;overflow-wrap:normal}
+h2{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:0 0 22px}
+main section{padding:48px 0;border-bottom:1px solid var(--line)}
+#hero{padding:76px 0 64px;border:0}
+.lead{font-size:21px;line-height:1.55;max-width:760px;color:var(--muted)}
+.actions{gap:12px;margin-top:30px}
+.button{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 20px;border:1px solid var(--accent);border-radius:8px;font-weight:650}
+.button:hover{background:var(--dark)}
+.button.secondary{background:transparent;color:var(--accent);border-color:#aac5ba}
+.button.secondary:hover{background:#e5efea}
+p{margin:0 0 18px}
+ul{padding-left:24px;margin:0 0 18px}
+li{margin:10px 0;padding-left:4px}
+li ul{margin:8px 0 0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88em}
+code{background:#e8efe9;padding:.12em .32em;border-radius:4px}
+pre{background:var(--dark);color:#edf5ef;padding:22px;border-radius:10px;white-space:pre-wrap;overflow-x:auto;line-height:1.65;margin:24px 0}
+pre code{background:none;padding:0;color:inherit}
+details{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-top:24px}
+summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details[open] summary{margin-bottom:16px}
+details ul{margin-bottom:0}
+#waitlist{background:#eaf2ec;border:1px solid #d2e3d9;border-radius:14px;padding:32px;margin:36px 0}
+.waitlist-form{display:block;width:100%;height:850px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:24px}
+.form-link{font-size:15px;margin:14px 0 0;text-align:center}
+#faq p{margin-bottom:26px}
+footer{background:var(--paper);padding:24px 0;color:var(--muted);font-weight:650}
+@media(max-width:640px){
+ body{font-size:16px}
+ .wrap{width:calc(100% - 28px)}
+ .header-inner{gap:10px;padding:14px 0}
+ nav{gap:12px;width:100%;justify-content:space-between;font-size:14px}
+ #hero{padding:42px 0 34px}
+ .lead{font-size:18px}
+ main section{padding:34px 0}
+ h2{font-size:25px}
+ pre{padding:16px}
+ #waitlist{padding:20px 14px}
+ .waitlist-form{height:1100px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+pre,pre code{overflow-wrap:anywhere}

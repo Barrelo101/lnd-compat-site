@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; frame-src https://tally.so; base-uri 'none'; form-action 'none'">
+<title>LND Compat: find LND v0.22 incompatibilities in your code</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="#hero">LND Compat</a>
+<nav aria-label="Main navigation"><a href="#demo">Free demo</a> <a href="#limitations">Limitations</a> <a href="#waitlist">Waitlist</a> <a class="lang" href="../" hreflang="fr" lang="fr">Français</a></nav>
+</div></header>
+<main class="wrap">
+<section id="hero">
+<h1>LND Compat: find LND v0.22 incompatibilities in your code</h1>
+<p class="lead"><strong>A local, read-only, command-line static analyzer for Python, JavaScript/TypeScript, and Go projects that work with LND.</strong></p>
+<div class="actions"><a class="button" href="#waitlist">Join the waitlist</a><a class="button secondary" href="#demo">Free demo</a></div>
+</section>
+<section id="changes">
+<h2>What changes in LND v0.22</h2>
+<p><a href="https://github.com/lightningnetwork/lnd/releases/tag/v0.22.0-beta">LND v0.22.0-beta</a>, released on December 18, 2026, changes several behaviors that applications and scripts depend on. Here are four examples from the <a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md">official release notes</a>:</p>
+<ul>
+<li><strong>Removal of <code>sat_per_byte</code>.</strong> RPC requests with a nonzero <code>sat_per_byte</code> return an <code>InvalidArgument</code> error. The <code>--sat_per_byte</code> lncli flag has been removed. Use <code>sat_per_vbyte</code> or <code>--sat_per_vbyte</code> instead. (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L785-L802">Release notes</a>)</li>
+<li><strong>WalletKit leases.</strong> <code>LeaseOutput.release_after_spend_confs</code> and <code>FundPsbt.input_release_after_spend_confs</code> are replaced by the explicit <code>no_expiry</code> and <code>input_lease_no_expiry</code> flags. Requests using the old parameters fail. (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L804-L826">Release notes</a>)</li>
+<li><strong>Anchor channels for new channels.</strong> LND no longer opens or accepts new channels that use the static remote key commitment type. Both peers must support anchor channels. Existing channels remain operable. (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L828-L847">Release notes</a>)</li>
+<li><strong>Invoice cancellation.</strong> An ordinary invoice can become <code>CANCELED</code> after its preimage was released if collection failed. Check <code>preimage_released</code> and the HTLC outcomes before issuing a refund or reusing a hash. (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L849-L855">Release notes</a>)</li>
+</ul>
+</section>
+<section id="features">
+<h2>What LND Compat does</h2>
+<p>Point the tool at your project directory:</p>
+<pre tabindex="0"><code>./lnd-compat scan &lt;path&gt;
+./lnd-compat scan &lt;path&gt; --json</code></pre>
+<p>LND Compat applies 22 rules: by default, 8 are errors, 11 are warnings, and 3 are informational. Some severities vary depending on context. The tool also analyzes accompanying shell scripts, Dockerfiles, YAML/TOML files, go.mod files, and .conf files, which often contain lncli flags and configuration options.</p>
+<p>For example, the tool warns when code handles a <code>CANCELED</code> invoice without checking <code>preimage_released</code>, such as before a refund. That case still needs a manual review.</p>
+<p>The report, in text or JSON, gives the file and line of each finding, its severity, a suggested fix, and a link to the official LND release notes. It ends with a section listing what the tool does not check. The exit code lets you use the tool in automated checks.</p>
+<p>The tool is written in Python 3 and uses only the standard library, so there are no dependencies to install.</p>
+</section>
+<section id="demo">
+<h2>Free demo: sample output from Polar</h2>
+<p>On January 1, 2027, we analyzed 498 files from <a href="https://github.com/jamaljsr/polar/commit/6f942152976f98f882b35a83981145a9ab2d360b">Polar commit 6f94215</a>. Polar is an open-source application that creates local Lightning networks for development and testing. The analysis produced 1 error and 4 informational findings. On line 89 of <code>electron/lnd/lndProxyServer.ts</code>, Polar sets a default <code>satPerByte</code> value, a field removed in LND v0.22, in a code path used to open channels (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L788">Release notes</a>).</p>
+<p><strong>Polar currently only offers versions up to LND 0.20, so the issue is latent and has not been observed in the running application.</strong> The versions Polar offers are not affected. The issue would appear if Polar added LND 0.22 or if a user ran an LND 0.22 image as a custom node. This finding was reported to the Polar maintainers in <a href="https://github.com/jamaljsr/polar/issues/1427">issue #1427</a>.</p>
+<p>Verbatim excerpt from the generated report (the report is in French):</p>
+<pre tabindex="0"><code>LND Compat 1.0.0 — analyse de compatibilité avec LND v0.22 (lecture seule)
+Chemin analysé : /workspace/lnd-compat-eval/jamaljsr_polar
+Fichiers analysés : 498 (JavaScript/TypeScript : 475, configuration : 1, script/config : 22)
+
+electron/lnd/lndProxyServer.ts:89  [erreur] LND022-001 — sat_per_byte refusé dans les requêtes RPC
+    Le champ sat_per_byte a été retiré : une requête qui lui donne une valeur non nulle reçoit l'erreur gRPC InvalidArgument « sat_per_byte is no longer supported, use sat_per_vbyte instead » de LND v0.22 (vérifié en regtest, REST et gRPC ; une valeur 0 n'est pas rejetée).
+    Code : args.req.satPerByte = args.req.satPerByte || '1';
+    Correction : Utiliser sat_per_vbyte (satPerVbyte en JS/TS, SatPerVbyte en Go) à la place.
+    Source : https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L788</code></pre>
+<p>On a local regtest network with two LND v0.22.0-beta nodes and disposable wallets, we directly sent a gRPC request of the same shape. With <code>satPerByte = &quot;1&quot;</code>, LND returned <code>InvalidArgument</code>. With <code>satPerVbyte = &quot;1&quot;</code>, the channel opened. The Polar application itself was not run.</p>
+<details>
+<summary>Further tests and measurements</summary>
+<ul>
+<li><strong>Regtest checks.</strong> In a separate run against LND v0.22.0-beta on regtest, 24 integration tests passed. They cover rules LND022-001, LND022-002, LND022-003, and LND022-005: the flagged patterns fail with the expected error, and the suggested fix works.</li>
+<li><strong>Test suite.</strong> 156 unit tests and 24 integration tests against an LND 0.22 regtest node.</li>
+<li><strong>Accuracy.</strong> 31 correct findings out of 33 (about 94%) on a sample of 14 public projects. The sample is small, and those projects were picked because their code uses the affected fields, mostly <code>sat_per_byte</code>.</li>
+<li><strong>Sample of public projects.</strong> Among 35 active GitHub repositories (last commit on or after July 1, 2026), 3 contain non-test code that builds a request with a field rejected by LND v0.22, based on a review of the error-level findings. In all three cases, the usage is conditional, latent, or has no production call that we found. The sample is not random and does not include private repositories.</li>
+</ul>
+</details>
+</section>
+<section id="limitations">
+<h2>Limitations: what the tool does not check</h2>
+<ul>
+<li>The analysis is text-based: the tool does not understand the meaning of the code and does not detect dynamically constructed names.</li>
+<li>False positives are possible. For example, documentation text inside a string can be flagged.</li>
+<li>Languages other than Python, JavaScript/TypeScript, and Go are not analyzed, apart from the scripts and configuration files mentioned above. Some directories, such as <code>node_modules</code>, <code>vendor</code>, and <code>.git</code>, are ignored.</li>
+<li>Several LND 0.22 changes are not covered, including:
+<ul>
+<li>the optional exposure of new invoice and HTLC states with <code>invoices.usestatuspendingsettle</code> (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L740-L750">Release notes</a>);</li>
+<li>Unicode characters rejected in aliases and descriptions (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L895-L907">Release notes</a>);</li>
+<li>stricter rejection of invalid BOLT 11 invoices (<a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md#L1101-L1106">Release notes</a>).</li>
+</ul>
+</li>
+<li>The tool does not check the actual behavior of LND v0.22 and does not modify code. <strong>An empty result does not guarantee compatibility with LND v0.22.</strong> Read the <a href="https://github.com/lightningnetwork/lnd/blob/v0.22.0-beta/docs/release-notes/release-notes-0.22.0.md">full release notes</a> and test your migration.</li>
+</ul>
+</section>
+<section id="privacy">
+<h2>Privacy</h2>
+<p>LND Compat runs <strong>locally</strong> and is <strong>read-only</strong>. It <strong>does not connect to any node</strong>, <strong>does not read keys or macaroons</strong>, and <strong>never modifies the analyzed code</strong>.</p>
+<p>The waitlist is separate from the tool: only the information you submit in the form below is sent to LND Compat through Tally, the form service.</p>
+</section>
+<section id="waitlist">
+<h2>Waitlist</h2>
+<p>Sign up to be notified when LND Compat is available. A paid full version is being considered; sign up to be notified.</p>
+<p>Your email is used only to let you know when LND Compat launches. It will be deleted at the end of the test, or sooner on request.</p>
+<iframe class="waitlist-form" src="https://tally.so/embed/xV2Ekv" width="100%" height="850" frameborder="0" loading="lazy" title="LND Compat — Waitlist"></iframe>
+<p class="form-link"><a href="https://tally.so/r/xV2Ekv">Open the form on Tally</a></p>
+</section>
+<section id="faq">
+<h2>FAQ</h2>
+<p><strong>Can I analyze my own project now?</strong><br>
+The free demo above shows a real report. Join the waitlist to be notified when the tool is available.</p>
+<p><strong>Does the tool fix code automatically?</strong><br>
+No. It suggests fixes but does not modify the analyzed code.</p>
+<p><strong>Do I need to provide a macaroon or my node's address?</strong><br>
+No. The tool only reads the project files.</p>
+<p><strong>If nothing is reported, is my project compatible?</strong><br>
+Not necessarily. Some changes are not covered, and text-based analysis can miss cases. Check the official release notes and test your project with LND v0.22.</p>
+</section>
+</main>
+<footer><div class="wrap">LND Compat</div></footer>
+</body>
+</html>
